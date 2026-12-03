@@ -5,7 +5,7 @@ import { conCache } from "./cache-peticion";
 import { inicializarFCM } from "./fcm";
 import { storage } from "./storage";
 import { registerAlexaRoutes } from "./alexa/route";
-import { healthPayload } from "./health";
+import { healthPayloadCompleto } from "./health";
 import { registerLegalRoutes } from "./legal";
 import { programarActualizacionMemoria, promptDeSesion, streamChat } from "./conversation";
 import { logLlm, modeloFallback, modeloPrincipal, completarTexto } from "./llm";
@@ -175,8 +175,11 @@ export function registerRoutes(_httpServer: Server, app: Express) {
   });
 
   // ── Health check (Render keep-alive) ─────────────────────────────────────
-  app.get("/api/health", (_req, res) => {
-    res.json(healthPayload());
+  app.get("/api/health", async (_req, res) => {
+    // Siempre 200: Render usa esta ruta como health check. Si Supabase falla,
+    // el cuerpo dice status: "degraded" y store_ok: false, pero el proceso sigue vivo.
+    const body = await healthPayloadCompleto();
+    res.status(200).json(body);
   });
 
   // ── Push: clave pública VAPID ────────────────────────────────────

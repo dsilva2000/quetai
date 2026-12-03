@@ -21,7 +21,7 @@ La memoria (nombre, apodo, perfil del cuidador, charla y resumen) vive en **Supa
 
 Si falta una de las dos variables, el servidor sigue con SQLite (`data/quetai.db`, o `DATA_DIR` en Render). Sirve para desarrollar en tu máquina. En Free, esa base se vacía igual que antes.
 
-Al arrancar, los logs dicen `{"evento":"db.store","store":"supabase"}` o `"sqlite"`. `/api/health` repite el mismo valor en `"store"` y la versión `"alexa-v3.4"`.
+Al arrancar, los logs dicen `{"evento":"db.store","store":"supabase"}` o `"sqlite"`. `/api/health` repite el mismo valor en `"store"`, la versión `"alexa-v3.5"` y un `"store_ok"` tras una lectura corta a la base.
 
 ### Pegar el esquema en Supabase (lo tiene que hacer Daniel)
 
@@ -72,7 +72,7 @@ La sesión de un Echo es `alexa:` más el userId que envía Amazon. Así no se m
 1. Revisa el pull request y únelo a `master`.
 2. Render despliega solo la rama `master` (`render.yaml`, servicio `quetai`). El build **no compila** el servidor: solo hace `npm install` y recompila `better-sqlite3`. Lo que se ejecuta es `dist/index.cjs`, el bundle que está en git. Si ese archivo no entró en el merge, `/api/alexa` y `/privacidad` siguen devolviendo la página web.
 3. Espera a que el deploy quede en verde.
-4. Abre en el navegador. `/api/health` tiene que incluir `"version": "alexa-v3.4"`, `"store": "supabase"` y un `"commit"` (el SHA que Render inyecta en `RENDER_GIT_COMMIT`). Si `version` no aparece, o sigue en una versión anterior, sigue corriendo el bundle viejo. Si `store` es `sqlite`, faltan las variables de Supabase. El campo `model` dice qué modelo está configurado. El perfil de cada persona se configura aparte: [PERFIL.md](./PERFIL.md).
+4. Abre en el navegador. `/api/health` tiene que incluir `"version": "alexa-v3.5"`, `"store": "supabase"`, `"store_ok": true` y un `"commit"` (el SHA que Render inyecta en `RENDER_GIT_COMMIT`). Si `version` no aparece, o sigue en una versión anterior, sigue corriendo el bundle viejo. Si `store` es `sqlite`, faltan las variables de Supabase. Si `store_ok` es false, la base no respondió; el proceso igual devuelve HTTP 200 para que Render no lo tumbe. El campo `model` dice qué modelo está configurado. El perfil de cada persona se configura aparte: [PERFIL.md](./PERFIL.md).
    - `https://quetai.onrender.com/api/health` → debe decir `"status": "ok"`.
    - `https://quetai.onrender.com/api/alexa` → debe decir `"servicio": "quetai-alexa"` y `"verificacion": "activa"`.
    - `https://quetai.onrender.com/privacidad`

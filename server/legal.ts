@@ -42,10 +42,11 @@ function privacidad(nombre: string): string {
   <p>Si aceptas el permiso de recordatorios de Alexa, Amazon entrega un aviso en el dispositivo a la hora que indicaste. ${n} no recibe tu libreta de contactos ni tu ubicación.</p>
   <h2>Para qué los usamos</h2>
   <p>Para continuar la conversación, recordar lo que ya contaste y avisarte de un medicamento que tú mismo anotaste. No vendemos estos datos y no mostramos publicidad. Cada familia usa su propia sesión: los datos de una persona no se usan para hablar con otra.</p>
-  <h2>Dónde viven</h2>
-  <p>En la base de datos del servidor (un archivo SQLite en el disco del servicio). Amazon procesa el audio de la frase hasta convertirla en texto y nos envía ese texto. El modelo de lenguaje recibe el perfil, el resumen y los titulares para redactar la respuesta.</p>
-  <h2>Cuánto tiempo</h2>
-  <p>La conversación y el resumen se conservan para que ${n} pueda recordar. Puedes decir “empecemos de nuevo” para borrar la charla reciente; el perfil, el resumen de largo plazo y los medicamentos se quedan. Para pedir un borrado completo, escribe a hola@quetai.tech o usa el panel del cuidador.</p>
+  <h2>Dónde viven y con quién se comparten</h2>
+  <p>Los datos de cada sesión se guardan en una base de datos PostgreSQL administrada por Supabase, en la región Canadá Central. El servidor de la aplicación corre en Render. No usamos un archivo SQLite en producción.</p>
+  <p>Amazon procesa el audio de la frase hasta convertirlo en texto y nos envía ese texto, no la grabación de voz. Un modelo de lenguaje (un servicio de terceros) recibe el perfil, el resumen, los titulares y el texto de la conversación para redactar la respuesta. Si activas notificaciones en el teléfono, un token de aviso puede guardarse para recordatorios. No vendemos estos datos, no mostramos publicidad y no usamos cámaras.</p>
+  <h2>Cuánto tiempo y cómo borrar</h2>
+  <p>La conversación y el resumen se conservan para que ${n} pueda recordar. Puedes decir “empecemos de nuevo” para borrar la charla reciente; el perfil, el resumen de largo plazo y los medicamentos se quedan. Para pedir un borrado completo de tu sesión, escribe a <a href="mailto:hola@quetai.tech">hola@quetai.tech</a> indicando que quieres eliminar tus datos, o usa el panel del cuidador. Confirmaremos la eliminación por correo. Esta versión de la política es del 3 de diciembre de 2026.</p>
   <h2>Salud y política</h2>
   <p>${n} no es un dispositivo médico, no diagnostica y no cambia dosis. Un recordatorio de medicamento es solo lo que la persona pidió anotar. Ante una urgencia, llama a un familiar o a emergencias. En Perú, el número de la policía es 105, y el SAMU es 106.</p>
   <p>Si conversa de política, comenta titulares públicos. No recomienda un partido ni un candidato. Puede equivocarse o no tener el dato: en ese caso debe decir que no lo sabe, no inventar una noticia.</p>
@@ -70,7 +71,7 @@ function terminos(nombre: string): string {
   <h2>Uso aceptable</h2>
   <p>No uses ${n} para hacer daño, para suplantar a otra persona ni para recoger datos de alguien sin su conocimiento.</p>
   <h2>Cambios</h2>
-  <p>Estos términos pueden actualizarse. La fecha de esta versión es el 18 de octubre de 2026.</p>
+  <p>Estos términos pueden actualizarse. La fecha de esta versión es el 3 de diciembre de 2026.</p>
   `,
   );
 }
