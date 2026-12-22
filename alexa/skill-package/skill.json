@@ -5,12 +5,12 @@
       "locales": {
         "es-US": {
           "name": "Quetai",
-          "summary": "Compañía por voz para adultos mayores. Conversar y anotar un recordatorio.",
+          "summary": "Compañía por voz para adultos mayores: conversar y anotar un recordatorio.",
           "description": "Quetai conversa con calma, en español, con personas mayores. Puedes contarle de tu familia, la comida o cómo te sientes, y pedirle que recuerde un medicamento a la hora que tú digas.\n\nDi: Alexa, abre mi quetai.\n\nQuetai no es un médico, no diagnostica y no cambia dosis. Un recordatorio solo repite lo que tú anotaste. Si te sientes mal, llama a un familiar o a emergencias.\n\nNo hace falta crear una cuenta. Quetai recuerda la conversación de este dispositivo.",
           "examplePhrases": [
             "Alexa, abre mi quetai",
-            "Alexa, pídele a mi quetai que me cuente el chisme",
-            "Alexa, pregúntale a mi quetai qué pasó en política"
+            "Alexa, abre mi quetai y que me cuente el chisme",
+            "Alexa, abre mi quetai y dime qué pasó en política"
           ],
           "keywords": [
             "compañía",
@@ -23,12 +23,12 @@
         },
         "es-ES": {
           "name": "Quetai",
-          "summary": "Compañía por voz para adultos mayores. Conversar y anotar un recordatorio.",
+          "summary": "Compañía por voz para adultos mayores: conversar y anotar un recordatorio.",
           "description": "Quetai conversa con calma, en español, con personas mayores. Puedes contarle de tu familia, la comida o cómo te sientes, y pedirle que recuerde un medicamento a la hora que tú digas.\n\nDi: Alexa, abre mi quetai.\n\nQuetai no es un médico, no diagnostica y no cambia dosis. Un recordatorio solo repite lo que tú anotaste. Si te sientes mal, llama a un familiar o a emergencias.\n\nNo hace falta crear una cuenta. Quetai recuerda la conversación de este dispositivo.",
           "examplePhrases": [
             "Alexa, abre mi quetai",
-            "Alexa, pídele a mi quetai que me cuente el chisme",
-            "Alexa, pregúntale a mi quetai qué pasó en política"
+            "Alexa, abre mi quetai y que me cuente el chisme",
+            "Alexa, abre mi quetai y dime qué pasó en política"
           ],
           "keywords": [
             "compañía",
@@ -41,12 +41,12 @@
         },
         "es-MX": {
           "name": "Quetai",
-          "summary": "Compañía por voz para adultos mayores. Conversar y anotar un recordatorio.",
+          "summary": "Compañía por voz para adultos mayores: conversar y anotar un recordatorio.",
           "description": "Quetai conversa con calma, en español, con personas mayores. Puedes contarle de tu familia, la comida o cómo te sientes, y pedirle que recuerde un medicamento a la hora que tú digas.\n\nDi: Alexa, abre mi quetai.\n\nQuetai no es un médico, no diagnostica y no cambia dosis. Un recordatorio solo repite lo que tú anotaste. Si te sientes mal, llama a un familiar o a emergencias.\n\nNo hace falta crear una cuenta. Quetai recuerda la conversación de este dispositivo.",
           "examplePhrases": [
             "Alexa, abre mi quetai",
-            "Alexa, pídele a mi quetai que me cuente el chisme",
-            "Alexa, pregúntale a mi quetai qué pasó en política"
+            "Alexa, abre mi quetai y que me cuente el chisme",
+            "Alexa, abre mi quetai y dime qué pasó en política"
           ],
           "keywords": [
             "compañía",
@@ -59,7 +59,7 @@
         }
       },
       "isAvailableWorldwide": true,
-      "testingInstructions": "No hace falta account linking. 1) Abre la skill. 2) Cuando pida el nombre, di: me llamo María. 3) Conversar una frase corta. 4) Di: recuérdame tomar losartán a las ocho de la mañana. 5) Di: cuáles son mis medicamentos. 6) Di: para. El endpoint debe verificar la firma de Alexa. No actives ALEXA_SKIP_VERIFICATION. Configura ALEXA_SKILL_ID con el id de esta skill.",
+      "testingInstructions": "No hace falta account linking. Skill de compañía para adultos mayores, no es un dispositivo médico. 1) Di: Alexa, abre mi quetai. 2) Cuando pida el nombre, di: me llamo María. 3) Conversar una frase corta, por ejemplo cómo estás. 4) Di: recuérdame tomar la pastilla a las ocho de la mañana (o un nombre de medicamento de prueba). 5) Di: cuáles son mis medicamentos. 6) Di: para. El endpoint https://quetai.onrender.com/api/alexa debe verificar la firma de Alexa. No actives ALEXA_SKIP_VERIFICATION. Configura ALEXA_SKILL_ID con el id de esta skill. La política de privacidad está en https://quetai.onrender.com/privacidad y los términos en https://quetai.onrender.com/terminos. El servidor en el plan Free de Render puede tardar cerca de un minuto en despertar; para certificación conviene el plan de cómputo de pago (0.5 CPU, 512 MB, US$7 al mes).",
       "category": "LIFESTYLE"
     },
     "apis": {
