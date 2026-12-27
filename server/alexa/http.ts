@@ -5,6 +5,7 @@ import type { HandlerResult } from "./handler";
 export async function processAlexaHttp(input: {
   rawBody: Buffer;
   signature?: string;
+  signature256?: string;
   certUrl?: string;
   skipVerification?: boolean;
   verify?: typeof verifyAlexaRequest;
@@ -30,6 +31,7 @@ export async function processAlexaHttp(input: {
     const result: VerifyResult = await verify({
       certUrl: input.certUrl,
       signature: input.signature,
+      signature256: input.signature256,
       rawBody: input.rawBody,
       timestamp: body.request?.timestamp,
       now: input.now,

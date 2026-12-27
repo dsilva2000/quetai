@@ -29,6 +29,7 @@ export function registerAlexaRoutes(app: Express) {
       const result = await processAlexaHttp({
         rawBody: rawBodyDe(req),
         signature: req.get("signature") || undefined,
+        signature256: req.get("signature-256") || undefined,
         certUrl: req.get("signaturecertchainurl") || undefined,
         skipVerification: skip,
         handle: (body) =>

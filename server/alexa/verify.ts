@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import tls from "tls";
 
 const MAX_SKEW_MS = 150_000;
 const CERT_TTL_MS = 60 * 60 * 1000;
@@ -53,6 +54,13 @@ export function splitPem(pem: string): string[] {
   return matches ?? [];
 }
 
+function vigente(cert: crypto.X509Certificate, now: Date): boolean {
+  const from = Date.parse(cert.validFrom);
+  const to = Date.parse(cert.validTo);
+  if (Number.isNaN(from) || Number.isNaN(to)) return false;
+  return now.getTime() >= from && now.getTime() <= to;
+}
+
 export function certificateUsable(pem: string, now = new Date()): boolean {
   let cert: crypto.X509Certificate;
   try {
@@ -60,19 +68,23 @@ export function certificateUsable(pem: string, now = new Date()): boolean {
   } catch {
     return false;
   }
-  const from = Date.parse(cert.validFrom);
-  const to = Date.parse(cert.validTo);
-  if (Number.isNaN(from) || Number.isNaN(to)) return false;
-  if (now.getTime() < from || now.getTime() > to) return false;
+  if (!vigente(cert, now)) return false;
   const san = cert.subjectAltName || "";
   const names = san.split(",").map((part) => part.trim().toLowerCase());
   return names.includes("dns:echo-api.amazon.com");
 }
 
-export function verifyBodySignature(pemOrKey: string | crypto.KeyObject, signatureB64: string, rawBody: Buffer): boolean {
+export type SignatureAlgorithm = "RSA-SHA256" | "RSA-SHA1";
+
+export function verifyBodySignature(
+  pemOrKey: string | crypto.KeyObject,
+  signatureB64: string,
+  rawBody: Buffer,
+  algorithm: SignatureAlgorithm = "RSA-SHA1",
+): boolean {
   if (!signatureB64 || rawBody.length === 0) return false;
   try {
-    const verifier = crypto.createVerify("RSA-SHA1");
+    const verifier = crypto.createVerify(algorithm);
     verifier.update(rawBody);
     verifier.end();
     const key = typeof pemOrKey === "string" ? new crypto.X509Certificate(pemOrKey).publicKey : pemOrKey;
@@ -82,33 +94,112 @@ export function verifyBodySignature(pemOrKey: string | crypto.KeyObject, signatu
   }
 }
 
-function chainLinks(pems: string[]): boolean {
-  if (pems.length < 2) return true;
+/**
+ * Elige qué firma comprobar. Signature-256 (SHA-256) es la principal;
+ * Signature (SHA-1) solo se usa si no llega Signature-256.
+ */
+export function elegirFirma(
+  signature256: string | undefined,
+  signature: string | undefined,
+): { value: string; algorithm: SignatureAlgorithm } | null {
+  if (signature256) return { value: signature256, algorithm: "RSA-SHA256" };
+  if (signature) return { value: signature, algorithm: "RSA-SHA1" };
+  return null;
+}
+
+function firmadoPor(child: crypto.X509Certificate, parent: crypto.X509Certificate): boolean {
   try {
-    for (let i = 0; i < pems.length - 1; i++) {
-      const child = new crypto.X509Certificate(pems[i]);
-      const parent = new crypto.X509Certificate(pems[i + 1]);
-      if (!child.checkIssued(parent)) return false;
-    }
-    return true;
+    return child.checkIssued(parent) && child.verify(parent.publicKey);
   } catch {
     return false;
   }
 }
 
+let raicesPorDefecto: crypto.X509Certificate[] | null = null;
+
+function parsearRaices(pems: readonly string[]): crypto.X509Certificate[] {
+  const out: crypto.X509Certificate[] = [];
+  for (const pem of pems) {
+    try {
+      out.push(new crypto.X509Certificate(pem));
+    } catch {
+      // una raíz ilegible no se usa
+    }
+  }
+  return out;
+}
+
+function mismoSujetoYClave(a: crypto.X509Certificate, b: crypto.X509Certificate): boolean {
+  try {
+    if (a.subject !== b.subject) return false;
+    const ka = a.publicKey.export({ type: "spki", format: "der" });
+    const kb = b.publicKey.export({ type: "spki", format: "der" });
+    return ka.equals(kb);
+  } catch {
+    return false;
+  }
+}
+
+function raicesConfiables(): crypto.X509Certificate[] {
+  if (!raicesPorDefecto) raicesPorDefecto = parsearRaices(tls.rootCertificates);
+  return raicesPorDefecto;
+}
+
+/**
+ * Valida la cadena completa (el primer certificado es el de firma, le siguen
+ * los intermedios) hasta una CA raíz confiable. Cada certificado de la cadena
+ * debe estar vigente y cada emisor debe ser una CA.
+ */
+export function chainTrusted(
+  pems: string[],
+  now = new Date(),
+  trustedRoots?: readonly string[],
+): boolean {
+  if (pems.length === 0) return false;
+  let certs: crypto.X509Certificate[];
+  try {
+    certs = pems.map((pem) => new crypto.X509Certificate(pem));
+  } catch {
+    return false;
+  }
+  for (const cert of certs) {
+    if (!vigente(cert, now)) return false;
+  }
+  for (let i = 0; i < certs.length - 1; i++) {
+    if (!certs[i + 1].ca) return false;
+    if (!firmadoPor(certs[i], certs[i + 1])) return false;
+  }
+  const roots = trustedRoots ? parsearRaices(trustedRoots) : raicesConfiables();
+  const top = certs[certs.length - 1];
+  for (const root of roots) {
+    if (!vigente(root, now)) continue;
+    // La raíz puede venir incluida en la cadena o quedar fuera de ella.
+    if (top.fingerprint256 === root.fingerprint256) return true;
+    // Raíz cruzada: mismo nombre y misma clave pública que una raíz confiable,
+    // aunque la haya firmado otra CA (así llega la cadena real de Alexa).
+    if (mismoSujetoYClave(top, root)) return true;
+    if (root.ca && firmadoPor(top, root)) return true;
+  }
+  return false;
+}
+
 export async function verifyAlexaRequest(input: {
   certUrl: string | undefined;
   signature: string | undefined;
+  signature256?: string | undefined;
   rawBody: Buffer;
   timestamp: string | undefined;
   now?: Date;
   fetchCert?: (url: string) => Promise<string>;
+  /** Solo para pruebas: reemplaza las CAs raíz de Node.js. */
+  trustedRoots?: readonly string[];
 }): Promise<VerifyResult> {
   const now = input.now ?? new Date();
   if (!input.certUrl || !validateCertUrl(input.certUrl)) {
     return { ok: false, status: 400, reason: "url de certificado inválida" };
   }
-  if (!input.signature) {
+  const firma = elegirFirma(input.signature256, input.signature);
+  if (!firma) {
     return { ok: false, status: 400, reason: "falta la firma" };
   }
   if (!timestampFresh(input.timestamp, now)) {
@@ -128,10 +219,10 @@ export async function verifyAlexaRequest(input: {
   if (!certificateUsable(certs[0], now)) {
     return { ok: false, status: 400, reason: "certificado no vigente o sin SAN echo-api" };
   }
-  if (!chainLinks(certs)) {
-    return { ok: false, status: 400, reason: "cadena de certificados inválida" };
+  if (!chainTrusted(certs, now, input.trustedRoots)) {
+    return { ok: false, status: 400, reason: "cadena de certificados no confiable" };
   }
-  if (!verifyBodySignature(certs[0], input.signature, input.rawBody)) {
+  if (!verifyBodySignature(certs[0], firma.value, input.rawBody, firma.algorithm)) {
     return { ok: false, status: 400, reason: "firma inválida" };
   }
   return { ok: true, status: 200, reason: "ok" };
